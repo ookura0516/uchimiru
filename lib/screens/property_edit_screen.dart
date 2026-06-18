@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/property.dart';
+import '../monetize/ad_service.dart';
 import '../providers/uchimiru_provider.dart';
 
 /// 物件の新規追加・編集フォーム。
@@ -91,6 +92,7 @@ class _PropertyEditScreenState extends State<PropertyEditScreen> {
     } else {
       await provider.updateProperty(base);
     }
+    AdService.instance.maybeShowInterstitial();
     if (mounted) Navigator.pop(context);
   }
 

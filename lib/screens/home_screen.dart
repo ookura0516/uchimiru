@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../format.dart';
 import '../models/property.dart';
+import '../monetize/banner_ad_widget.dart';
 import '../providers/uchimiru_provider.dart';
 import 'compare_screen.dart';
 import 'property_detail_screen.dart';
 import 'property_edit_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -31,8 +33,17 @@ class HomeScreen extends StatelessWidget {
                       ),
             ),
           ),
+          IconButton(
+            tooltip: '設定',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
         ],
       ),
+      bottomNavigationBar: const SafeArea(child: BannerAdWidget()),
       body: Consumer<UchimiruProvider>(
         builder: (context, provider, _) {
           if (provider.loading) {
