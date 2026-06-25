@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../core/share/share_card_helper.dart';
 import '../format.dart';
 import '../models/measurement.dart';
 import '../models/property.dart';
@@ -16,7 +17,17 @@ class CompareScreen extends StatelessWidget {
     final provider = context.watch<UchimiruProvider>();
     final properties = provider.properties;
     return Scaffold(
-      appBar: AppBar(title: const Text('物件比較表')),
+      appBar: AppBar(
+        title: const Text('物件比較表'),
+        actions: [
+          if (properties.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.ios_share),
+              tooltip: '共有',
+              onPressed: () => _showShareDialog(context, provider, properties),
+            ),
+        ],
+      ),
       body: FutureBuilder<List<_Col>>(
         future: _buildColumns(provider, properties),
         builder: (context, snap) {
@@ -50,6 +61,178 @@ class CompareScreen extends StatelessWidget {
       ));
     }
     return cols;
+  }
+
+  Future<void> _showShareDialog(BuildContext context,
+      UchimiruProvider provider, List<Property> properties) async {
+    // 共有用サマリを集計（最安実質月額・平均チェック完了率）。
+    int? cheapest;
+    for (final p in properties) {
+      final cost = p.monthlyCost;
+      if (cost == null) continue;
+      if (cheapest == null || cost < cheapest) cheapest = cost;
+    }
+    var progressSum = 0.0;
+    var bestRating = 0;
+    for (final p in properties) {
+      progressSum += await provider.checklistProgress(p.id);
+      if (p.rating > bestRating) bestRating = p.rating;
+    }
+    final avgProgress =
+        properties.isEmpty ? 0 : (progressSum / properties.length * 100).round();
+
+    if (!context.mounted) return;
+
+    // Build SNS post text with auto + dynamic hashtags (no address / PII).
+    final dynamicTags = <String>[
+      '内見${properties.length}件比較',
+      if (bestRating > 0) '★$bestRatingつ星',
+    ];
+    final shareText = ShareCardHelper.buildPostText(
+      '内見した物件をウチミルで比較中。最安 実質月額 ${formatYen(cheapest)}／チェック完了 $avgProgress%。家族でじっくり選ぼう！',
+      dynamicTags: dynamicTags,
+    );
+
+    final boundaryKey = GlobalKey();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RepaintBoundary(
+                key: boundaryKey,
+                child: _SummaryCard(
+                  propertyCount: properties.length,
+                  cheapestMonthly: cheapest,
+                  avgProgress: avgProgress,
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                icon: const Icon(Icons.ios_share),
+                label: const Text('共有する'),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(ctx);
+                  final ok = await ShareCardHelper.shareBoundary(
+                    boundaryKey,
+                    text: shareText,
+                    filenamePrefix: 'uchimiru',
+                  );
+                  if (ctx.mounted && !ok) {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('共有用の画像を作成できませんでした')),
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('閉じる'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 共有用のサマリカード（控えめなグラデーション）。
+class _SummaryCard extends StatelessWidget {
+  final int propertyCount;
+  final int? cheapestMonthly;
+  final int avgProgress;
+  const _SummaryCard({
+    required this.propertyCount,
+    required this.cheapestMonthly,
+    required this.avgProgress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 300,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1B6E6B), Color(0xFF2E9E8F)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.home_work_outlined, color: Colors.white, size: 20),
+              SizedBox(width: 8),
+              Text(
+                'ウチミル 内見メモ',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            '$propertyCount件',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 48,
+              fontWeight: FontWeight.bold,
+              height: 1.0,
+            ),
+          ),
+          const Text(
+            '比較中の物件',
+            style: TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _stat('最安 実質月額', formatYen(cheapestMonthly)),
+              _stat('チェック完了', '$avgProgress%'),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            '#ウチミル  家族で内見を比較',
+            style: TextStyle(color: Colors.white70, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(color: Colors.white70, fontSize: 12),
+        ),
+      ],
+    );
   }
 }
 

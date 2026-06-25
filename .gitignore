@@ -50,3 +50,14 @@ android/app/uchimiru-release.jks
 *.jks
 *.keystore
 lib/main_demo.dart
+
+# Claude Code local settings
+.claude/settings.local.json
+key.properties
+**/key.properties
+.env
+*.aab
+*.ipa
+*_release_artifacts/
+marketing/
+marketing_manga/
