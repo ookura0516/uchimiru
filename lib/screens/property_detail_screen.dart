@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../features/rewards/badge_share.dart';
 import '../format.dart';
 import '../models/checklist_item.dart';
 import '../models/measurement.dart';
@@ -16,6 +17,7 @@ import 'property_edit_screen.dart';
 import 'sensors/compass_screen.dart';
 import 'sensors/noise_screen.dart';
 import 'sensors/walk_timer_screen.dart';
+import 'initial_cost_sheet.dart';
 
 class PropertyDetailScreen extends StatelessWidget {
   final String propertyId;
@@ -152,6 +154,8 @@ class _InfoTab extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        _InitialCostCard(property: property),
         if (property.memo.isNotEmpty) ...[
           const SizedBox(height: 16),
           Card(
@@ -299,10 +303,15 @@ class _ChecklistTile extends StatelessWidget {
             tooltip: 'メモ',
             onPressed: () => _editMemo(context, provider),
           ),
-          onChanged: (v) {
+          onChanged: (v) async {
             item.checked = v ?? false;
-            provider.updateChecklistItem(item);
+            await provider.updateChecklistItem(item);
             onChanged();
+            // ④称号: チェック網羅で解除された称号があれば祝う。
+            final unlocked = provider.takePendingUnlocks();
+            if (context.mounted && unlocked.isNotEmpty) {
+              await showBadgeUnlockDialog(context, unlocked);
+            }
           },
         ),
       ],
@@ -778,6 +787,66 @@ class _ToolButton extends StatelessWidget {
                       height: 1.3,
                       fontWeight: FontWeight.w600,
                       color: scheme.onPrimaryContainer)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 初期費用の要約カード。未入力なら入力への入口だけを見せる。
+class _InitialCostCard extends StatelessWidget {
+  const _InitialCostCard({required this.property});
+  final Property property;
+
+  @override
+  Widget build(BuildContext context) {
+    final cost = context.watch<UchimiruProvider>().initialCost(property.id);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => InitialCostSheet.show(context, property),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text('初期費用',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  Icon(Icons.edit_outlined,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (!cost.hasAny)
+                Text('敷金・礼金・仲介手数料などを入れると、入居時の総額と2年総額を出します。',
+                    style: Theme.of(context).textTheme.bodySmall)
+              else ...[
+                Row(
+                  children: [
+                    const Text('入居時'),
+                    const Spacer(),
+                    Text(formatYen(cost.total),
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Text('2年総額'),
+                    const Spacer(),
+                    Text(property.monthlyCost == null
+                        ? '家賃未入力'
+                        : formatYen(cost.twoYearTotal(property.monthlyCost))),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

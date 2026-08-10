@@ -1,11 +1,16 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ookura_badges/ookura_badges.dart';
 import 'package:uuid/uuid.dart';
 
 import '../db/database_helper.dart';
+import '../features/rewards/badge_sync.dart';
+import '../features/rewards/widget_sync.dart';
 import '../models/property.dart';
 import '../models/checklist_item.dart';
 import '../models/photo.dart';
 import '../models/measurement.dart';
+import '../models/initial_cost.dart';
 
 /// アプリ全体の状態管理。物件と、その配下のチェックリスト・写真・計測を扱う。
 class UchimiruProvider extends ChangeNotifier {
@@ -18,10 +23,54 @@ class UchimiruProvider extends ChangeNotifier {
   bool _loading = true;
   bool get loading => _loading;
 
+  // ④称号: 直近の操作で新規解除された称号（UI が取り出して演出する）。
+  List<Badge> _pendingUnlocks = const [];
+
+  /// 新規解除された称号を取り出してクリアする。UI 側でダイアログ表示に使う。
+  List<Badge> takePendingUnlocks() {
+    final u = _pendingUnlocks;
+    _pendingUnlocks = const [];
+    return u;
+  }
+
   Future<void> load() async {
     _properties = await _db.getProperties();
+    await _loadCosts();
     _loading = false;
     notifyListeners();
+    await _syncRewards();
+  }
+
+  // ---- rewards (④称号 / ⑨Widget) ----
+
+  /// いずれかの物件で到達したチェックリスト最高達成率（%・0〜100）。
+  Future<int> _bestChecklistPercent() async {
+    var best = 0;
+    for (final p in _properties) {
+      final items = await _db.getChecklist(p.id);
+      if (items.isEmpty) continue;
+      final done = items.where((e) => e.checked).length;
+      final pct = (done * 100 / items.length).round();
+      if (pct > best) best = pct;
+    }
+    return best;
+  }
+
+  /// 称号の網羅同期＋Widget publish。[recordAdded] 時は累計/連続も供給。
+  /// 新規解除は _pendingUnlocks に積む。
+  Future<void> _syncRewards({bool recordAdded = false}) async {
+    final propertyCount = _properties.length;
+    final bestPct = await _bestChecklistPercent();
+    final unlocked = recordAdded
+        ? onPropertyAdded(
+            propertyCount: propertyCount, bestChecklistPercent: bestPct)
+        : onRecordsChanged(
+            propertyCount: propertyCount, bestChecklistPercent: bestPct);
+    if (unlocked.isNotEmpty) {
+      _pendingUnlocks = [..._pendingUnlocks, ...unlocked];
+    }
+    await publishUchimiruWidget(
+        properties: _properties, bestChecklistPercent: bestPct);
   }
 
   // ---- properties ----
@@ -62,6 +111,8 @@ class UchimiruProvider extends ChangeNotifier {
     await _db.insertChecklistItems(items);
 
     _properties = await _db.getProperties();
+    // ④称号: 内見記録を +1（累計/連続/網羅を供給し、新規解除を積む）。
+    await _syncRewards(recordAdded: true);
     notifyListeners();
     return property;
   }
@@ -74,7 +125,12 @@ class UchimiruProvider extends ChangeNotifier {
 
   Future<void> deleteProperty(String id) async {
     await _db.deleteProperty(id);
+    // 初期費用は物件テーブルの外にあるので、ここで一緒に始末する。
+    _costs.remove(id);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_costKey(id));
     _properties = await _db.getProperties();
+    await _syncRewards();
     notifyListeners();
   }
 
@@ -91,6 +147,8 @@ class UchimiruProvider extends ChangeNotifier {
 
   Future<void> updateChecklistItem(ChecklistItem item) async {
     await _db.updateChecklistItem(item);
+    // ④称号: チェック達成率の網羅を再同期（新規解除を積む）。
+    await _syncRewards();
     notifyListeners();
   }
 
@@ -108,11 +166,43 @@ class UchimiruProvider extends ChangeNotifier {
         sortOrder: maxOrder + 1,
       )
     ]);
+    await _syncRewards();
     notifyListeners();
   }
 
   Future<void> deleteChecklistItem(String id) async {
     await _db.deleteChecklistItem(id);
+    await _syncRewards();
+    notifyListeners();
+  }
+
+  // ---- 初期費用 ----
+  //
+  // 物件テーブルには持たせず、端末内の設定領域に物件IDで置く。既存DBの
+  // マイグレーションを増やさずに済み、消したい人は物件ごと消せば消える。
+  final Map<String, InitialCost> _costs = {};
+
+  static String _costKey(String propertyId) => 'initial_cost_$propertyId';
+
+  /// 起動時に全物件ぶんの初期費用を読む。
+  Future<void> _loadCosts() async {
+    final prefs = await SharedPreferences.getInstance();
+    _costs.clear();
+    for (final p in _properties) {
+      final raw = prefs.getString(_costKey(p.id));
+      if (raw == null) continue;
+      _costs[p.id] = InitialCost.decode(raw);
+    }
+  }
+
+  /// 物件の初期費用（未入力なら空）。
+  InitialCost initialCost(String propertyId) =>
+      _costs[propertyId] ?? InitialCost.empty;
+
+  Future<void> saveInitialCost(String propertyId, InitialCost cost) async {
+    _costs[propertyId] = cost;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_costKey(propertyId), cost.encode());
     notifyListeners();
   }
 
@@ -171,6 +261,9 @@ class UchimiruProvider extends ChangeNotifier {
     await _db.deleteMeasurement(id);
     notifyListeners();
   }
+
+  /// 全物件の計測（振り返りグラフ用）。
+  Future<List<Measurement>> allMeasurements() => _db.getAllMeasurements();
 
   /// 指定種別の最新計測（比較表で代表値として表示）。
   Future<Measurement?> latestMeasurement(

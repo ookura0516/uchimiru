@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/share/share_card_helper.dart';
 import '../format.dart';
 import '../models/measurement.dart';
+import '../models/initial_cost.dart';
 import '../models/property.dart';
 import '../providers/uchimiru_provider.dart';
 import 'property_detail_screen.dart';
@@ -53,6 +54,7 @@ class CompareScreen extends StatelessWidget {
           await provider.latestMeasurement(prop.id, MeasurementType.signal);
       cols.add(_Col(
         property: prop,
+        initialCost: provider.initialCost(prop.id),
         progress: progress,
         noise: noise,
         compass: compass,
@@ -238,6 +240,7 @@ class _SummaryCard extends StatelessWidget {
 
 class _Col {
   final Property property;
+  final InitialCost initialCost;
   final double progress;
   final Measurement? noise;
   final Measurement? compass;
@@ -245,6 +248,7 @@ class _Col {
   final Measurement? signal;
   _Col({
     required this.property,
+    required this.initialCost,
     required this.progress,
     this.noise,
     this.compass,
@@ -269,6 +273,14 @@ class _CompareTable extends StatelessWidget {
     _Row('管理費', (c) => formatYen(c.property.managementFee)),
     _Row('敷金', (c) => formatYen(c.property.deposit)),
     _Row('礼金', (c) => formatYen(c.property.keyMoney)),
+    _Row(
+        '初期費用',
+        (c) => c.initialCost.hasAny ? formatYen(c.initialCost.total) : '—'),
+    _Row(
+        '2年総額',
+        (c) => c.initialCost.hasAny && c.property.monthlyCost != null
+            ? formatYen(c.initialCost.twoYearTotal(c.property.monthlyCost))
+            : '—'),
     _Row('間取り', (c) => c.property.layout.isEmpty ? '—' : c.property.layout),
     _Row('面積', (c) => formatArea(c.property.area)),
     _Row('階', (c) => c.property.floor.isEmpty ? '—' : c.property.floor),
