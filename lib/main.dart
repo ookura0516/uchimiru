@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'ookura/boot.dart';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/material.dart';
@@ -6,11 +7,14 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
+import 'features/rewards/badge_sync.dart';
 import 'monetize/ad_service.dart';
 import 'monetize/iap_service.dart';
 import 'providers/uchimiru_provider.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
+import 'package:ookura_applock/ookura_applock.dart';
+import 'package:ookura_compat/ookura_compat.dart';
 
 /// ストア用スクリーンショット・動作確認モード。
 /// `--dart-define=SCREENSHOT_MODE=true` で ATT/広告などのダイアログをスキップ。
@@ -18,6 +22,10 @@ const bool kScreenshotMode = bool.fromEnvironment('SCREENSHOT_MODE');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await bootOokura();
+  // ④称号: 同梱の称号定義を BadgeModule へ登録する。
+  registerUchimiruBadges();
+  try { await OokuraCore.instance.init(appId: 'uchimiru'); } catch (_) {}
   await initializeDateFormatting('ja_JP', null);
 
   // iOS の ATT は広告初期化より先に要求する。
@@ -55,6 +63,13 @@ class UchimiruApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('ja'), Locale('en')],
+        // ⑧アプリロック: ルート最上位を AppLockGate でラップ。
+        builder: (context, child) {
+          final content = child ?? const SizedBox.shrink();
+          final controller = AppLockModule.instance?.controller;
+          if (controller == null) return content;
+          return AppLockGate(controller: controller, child: content);
+        },
         home: const HomeScreen(),
       ),
     );

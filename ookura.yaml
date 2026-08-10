@@ -1,0 +1,8 @@
+app_id: uchimiru
+display_name: Uchimiru
+genres: []        # 付録Aタクソノミー、最大3（手動確定）
+ios:
+  store_id: ""             # 数字ID（未設定可）
+  scheme: ookura-uchimiru
+modules: [remote, settings, promo, review, backup, streak]
+tier: A

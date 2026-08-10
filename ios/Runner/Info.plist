@@ -2,12 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>UIRequiresFullScreen</key>
-	<true/>
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>広告の最適化のために使用します。許可しない場合も、表示される広告の数は変わりません。</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -28,10 +22,56 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>ookura-uchimiru</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ookura-uchimiru</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>ookura-tasbihcounter</string>
+		<string>ookura-blomemo</string>
+		<string>ookura-coton</string>
+		<string>ookura-fridgeflow</string>
+		<string>ookura-nyameme</string>
+		<string>ookura-hanashi</string>
+		<string>ookura-hishoquest</string>
+		<string>ookura-hyakuju</string>
+		<string>ookura-hyakumemo</string>
+		<string>ookura-jisakumemo</string>
+		<string>ookura-kakine</string>
+		<string>ookura-kakurega</string>
+		<string>ookura-kiatsubattle</string>
+		<string>ookura-tsugibasu</string>
+		<string>ookura-ohayoubutton</string>
+		<string>ookura-nukatomo</string>
+		<string>ookura-tieru</string>
+		<string>ookura-nomiwasure</string>
+		<string>ookura-yakumon</string>
+		<string>ookura-miseru</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>内見時の写真を撮影するためにカメラを使用します</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>アプリのロック解除に Face ID を使用します</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>内見時の写真を写真ライブラリに保存するために使用します</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>内見時の写真を選択・保存するために写真ライブラリを使用します</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>広告の最適化のために使用します。許可しない場合も、表示される広告の数は変わりません。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -59,6 +99,8 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UIRequiresFullScreen</key>
+	<true/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

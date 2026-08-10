@@ -1,0 +1,83 @@
+name: uchimiru
+description: "うちみる — 賃貸・物件内見チェッカー。スマホのセンサーで内見を記録・比較。"
+publish_to: 'none'
+
+version: 2.5.0+2500
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  # >>> ookura-core managed (okr) — 手編集禁止
+  ookura_foundation:
+    path: ../ookura_core/packages/ookura_foundation
+  ookura_remote:
+    path: ../ookura_core/packages/ookura_remote
+  ookura_settings:
+    path: ../ookura_core/packages/ookura_settings
+  ookura_promo:
+    path: ../ookura_core/packages/ookura_promo
+  ookura_review:
+    path: ../ookura_core/packages/ookura_review
+  ookura_backup:
+    path: ../ookura_core/packages/ookura_backup
+  ookura_streak:
+    path: ../ookura_core/packages/ookura_streak
+  ookura_applock:
+    path: ../ookura_core/packages/ookura_applock
+  ookura_badges:
+    path: ../ookura_core/packages/ookura_badges
+  ookura_sharecard:
+    path: ../ookura_core/packages/ookura_sharecard
+  ookura_wrapped:
+    path: ../ookura_core/packages/ookura_wrapped
+  # <<< ookura-core managed
+
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  # 横断基盤（クロスプロモ / リモートお知らせ / Kill Switch / 設定テンプレ）
+  ookura_compat:
+    path: ../ookura_core/packages/ookura_compat
+  # 振り返りグラフ（②可視化基盤）
+  ookura_charts:
+    path: ../ookura_core/packages/ookura_charts
+  # ホームWidget ブリッジ（⑨）
+  ookura_widget:
+    path: ../ookura_core/packages/ookura_widget
+  provider: ^6.1.5+1
+  sqflite: ^2.4.2+1
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  intl: ^0.20.2
+  uuid: ^4.5.3
+  image_picker: ^1.1.2
+  flutter_compass: ^0.8.1
+  noise_meter: ^5.0.2
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.2
+  google_mobile_ads: ^5.1.0
+  in_app_purchase: ^3.2.0
+  app_tracking_transparency: ^2.0.6
+  file_picker: ^11.0.0
+  share_plus: ^10.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  sqflite_common_ffi: ^2.4.0+3
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  remove_alpha_ios: true
+  background_color_ios: "#1B6E6B"

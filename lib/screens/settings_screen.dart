@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../db/database_helper.dart';
+import '../features/rewards/rewards_settings.dart';
 import '../monetize/pro_upgrade_tile.dart';
 import '../providers/uchimiru_provider.dart';
 import '../services/db_backup_service.dart';
+import 'package:ookura_compat/ookura_compat.dart';
 
 /// 物件・内見記録（SQLite）のバックアップ。
 /// properties（親）→ checklist_items / measurements / photos（子）の親子順。
@@ -83,12 +85,16 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          const NoticeBanner(),
+          const MoreAppsTile(),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text('Pro',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           ),
           const ProUpgradeTile(),
+          // 横断施策: 称号(④) / 今年のまとめ(⑥) / アプリロック(⑧)。
+          const RewardsSettingsSection(),
           const Divider(height: 32),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 8),

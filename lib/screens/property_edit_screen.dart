@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../features/rewards/badge_share.dart';
 import '../models/property.dart';
 import '../monetize/ad_service.dart';
 import '../providers/uchimiru_provider.dart';
@@ -91,6 +92,11 @@ class _PropertyEditScreenState extends State<PropertyEditScreen> {
       await provider.addProperty(base);
     } else {
       await provider.updateProperty(base);
+    }
+    // ④称号: この操作で解除された称号があれば祝う。
+    final unlocked = provider.takePendingUnlocks();
+    if (mounted && unlocked.isNotEmpty) {
+      await showBadgeUnlockDialog(context, unlocked);
     }
     AdService.instance.maybeShowInterstitial();
     if (mounted) Navigator.pop(context);

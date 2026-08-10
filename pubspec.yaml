@@ -2,18 +2,54 @@ name: uchimiru
 description: "うちみる — 賃貸・物件内見チェッカー。スマホのセンサーで内見を記録・比較。"
 publish_to: 'none'
 
-version: 1.0.0+2
+version: 2.5.0+2500
 
 environment:
   sdk: ^3.11.4
 
 dependencies:
+  # >>> ookura-core managed (okr) — 手編集禁止
+  ookura_foundation:
+    path: ../ookura_core/packages/ookura_foundation
+  ookura_applock:
+    path: ../ookura_core/packages/ookura_applock
+  ookura_backup:
+    path: ../ookura_core/packages/ookura_backup
+  ookura_badges:
+    path: ../ookura_core/packages/ookura_badges
+  ookura_promo:
+    path: ../ookura_core/packages/ookura_promo
+  ookura_remote:
+    path: ../ookura_core/packages/ookura_remote
+  ookura_review:
+    path: ../ookura_core/packages/ookura_review
+  ookura_settings:
+    path: ../ookura_core/packages/ookura_settings
+  ookura_sharecard:
+    path: ../ookura_core/packages/ookura_sharecard
+  ookura_streak:
+    path: ../ookura_core/packages/ookura_streak
+  ookura_wrapped:
+    path: ../ookura_core/packages/ookura_wrapped
+  ookura_meta:
+    path: ../ookura_core/packages/ookura_meta
+  # <<< ookura-core managed
+
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
+  # 横断基盤（クロスプロモ / リモートお知らせ / Kill Switch / 設定テンプレ）
+  ookura_compat:
+    path: ../ookura_core/packages/ookura_compat
+  # 振り返りグラフ（②可視化基盤）
+  ookura_charts:
+    path: ../ookura_core/packages/ookura_charts
+  # ホームWidget ブリッジ（⑨）
+  ookura_widget:
+    path: ../ookura_core/packages/ookura_widget
   provider: ^6.1.5+1
   sqflite: ^2.4.2+1
   path: ^1.9.1

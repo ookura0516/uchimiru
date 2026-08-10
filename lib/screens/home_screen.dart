@@ -8,6 +8,7 @@ import '../providers/uchimiru_provider.dart';
 import 'compare_screen.dart';
 import 'property_detail_screen.dart';
 import 'property_edit_screen.dart';
+import 'review_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -31,6 +32,14 @@ class HomeScreen extends StatelessWidget {
                         MaterialPageRoute(
                             builder: (_) => const CompareScreen()),
                       ),
+            ),
+          ),
+          IconButton(
+            tooltip: '振り返り',
+            icon: const Icon(Icons.insights_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ReviewScreen()),
             ),
           ),
           IconButton(

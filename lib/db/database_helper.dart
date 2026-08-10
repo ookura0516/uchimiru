@@ -179,6 +179,13 @@ class DatabaseHelper {
     return rows.map(Measurement.fromMap).toList();
   }
 
+  /// 全物件の計測を一括取得（振り返りグラフ用）。
+  Future<List<Measurement>> getAllMeasurements() async {
+    final db = await database;
+    final rows = await db.query('measurements', orderBy: 'createdAt ASC');
+    return rows.map(Measurement.fromMap).toList();
+  }
+
   Future<void> insertMeasurement(Measurement m) async {
     final db = await database;
     await db.insert('measurements', m.toMap());
