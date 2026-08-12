@@ -5,6 +5,7 @@ flutter_native_splash:
   color: "#EEF1F4"
   color_dark: "#10151A"
   web: false
+  image: assets/splash/splash_icon.png
   branding: assets/splash/branding.png
   branding_dark: assets/splash/branding_dark.png
   branding_mode: bottom
