@@ -1,0 +1,15 @@
+# splash_kit: applied
+# Kiyokura common splash (tawara signature system) — distributed by splash_kit/rollout.py
+# Android 12+: center icon = launcher icon (android_12.image intentionally unset)
+flutter_native_splash:
+  color: "#EEF1F4"
+  color_dark: "#10151A"
+  web: false
+  branding: assets/splash/branding.png
+  branding_dark: assets/splash/branding_dark.png
+  branding_mode: bottom
+  android_12:
+    color: "#EEF1F4"
+    color_dark: "#10151A"
+    branding: assets/splash/branding.png
+    branding_dark: assets/splash/branding_dark.png
