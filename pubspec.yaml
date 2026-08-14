@@ -2,8 +2,7 @@ name: uchimiru
 description: "うちみる — 賃貸・物件内見チェッカー。スマホのセンサーで内見を記録・比較。"
 publish_to: 'none'
 
-version: 2.6.0+2600
-
+version: 2.6.1+2601
 environment:
   sdk: ^3.11.4
 
