@@ -11,6 +11,7 @@ import '../models/checklist_item.dart';
 import '../models/photo.dart';
 import '../models/measurement.dart';
 import '../models/initial_cost.dart';
+import '../models/score_preferences.dart';
 
 /// アプリ全体の状態管理。物件と、その配下のチェックリスト・写真・計測を扱う。
 class UchimiruProvider extends ChangeNotifier {
@@ -36,6 +37,7 @@ class UchimiruProvider extends ChangeNotifier {
   Future<void> load() async {
     _properties = await _db.getProperties();
     await _loadCosts();
+    await _loadScorePrefs();
     _loading = false;
     notifyListeners();
     await _syncRewards();
@@ -203,6 +205,27 @@ class UchimiruProvider extends ChangeNotifier {
     _costs[propertyId] = cost;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_costKey(propertyId), cost.encode());
+    notifyListeners();
+  }
+
+  // ---- 希望条件と重み（比較表の総合スコア） ----
+  //
+  // 物件ではなく利用者の好みなので、初期費用と同じく端末内の設定領域に
+  // 1本だけ持つ。既存DBのマイグレーションは増やさない。
+  ScorePreferences _scorePrefs = ScorePreferences.empty;
+  ScorePreferences get scorePrefs => _scorePrefs;
+
+  static const _scorePrefsKey = 'score_preferences';
+
+  Future<void> _loadScorePrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    _scorePrefs = ScorePreferences.decode(prefs.getString(_scorePrefsKey));
+  }
+
+  Future<void> saveScorePreferences(ScorePreferences value) async {
+    _scorePrefs = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_scorePrefsKey, value.encode());
     notifyListeners();
   }
 

@@ -6,6 +6,7 @@ import '../features/rewards/rewards_settings.dart';
 import '../monetize/pro_upgrade_tile.dart';
 import '../providers/uchimiru_provider.dart';
 import '../services/db_backup_service.dart';
+import 'score_preferences_sheet.dart';
 import 'package:ookura_compat/ookura_compat.dart';
 
 /// 物件・内見記録（SQLite）のバックアップ。
@@ -95,6 +96,18 @@ class SettingsScreen extends StatelessWidget {
           const ProUpgradeTile(),
           // 横断施策: 称号(④) / 今年のまとめ(⑥) / アプリロック(⑧)。
           const RewardsSettingsSection(),
+          const Divider(height: 32),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text('比較',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          ),
+          ListTile(
+            leading: Icon(Icons.tune, color: scheme.primary),
+            title: const Text('希望条件と重み'),
+            subtitle: const Text('予算・面積・徒歩・騒音の上限と優先度。\n比較表の「総合スコア」と◯△✕の色分けに使われます'),
+            onTap: () => ScorePreferencesSheet.show(context),
+          ),
           const Divider(height: 32),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
