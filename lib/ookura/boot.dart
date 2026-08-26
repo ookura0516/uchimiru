@@ -8,6 +8,7 @@ import 'package:ookura_remote/ookura_remote.dart';
 import 'package:ookura_review/ookura_review.dart';
 import 'package:ookura_settings/ookura_settings.dart';
 import 'package:ookura_meta/ookura_meta.dart';
+import 'package:ookura_notify/ookura_notify.dart';
 import '../gen/ookura_context.g.dart';
 
 /// main の WidgetsFlutterBinding.ensureInitialized() 直後に await する。
@@ -21,5 +22,6 @@ Future<void> bootOokura() => OokuraCore.initialize(
         ReviewModule(),
         SettingsModule(),
         MetaModule(),
+        NotifyModule(),
       ],
     );

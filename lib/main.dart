@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:ookura_notify/ookura_notify.dart';
 import 'dart:io';
 import 'ookura/boot.dart';
 
@@ -42,6 +45,10 @@ void main() async {
     await AdService.instance.initialize();
   }
 
+  // 通知の予約。許可が無い端末では sync が落とすので副作用は無い。
+  // 起動を止めないよう await しない。
+  unawaited(syncNotifyOnLaunch());
+
   runApp(const UchimiruApp());
 }
 
@@ -65,7 +72,17 @@ class UchimiruApp extends StatelessWidget {
         supportedLocales: const [Locale('ja'), Locale('en')],
         // ⑧アプリロック: ルート最上位を AppLockGate でラップ。
         builder: (context, child) {
-          final content = child ?? const SizedBox.shrink();
+          // 通知は許可が無いと1通も出ない。起動直後ではなく3回目以降に、
+          // 何が届くかを見せてから OS ダイアログを出す（1度しか出せない）。
+          // ロック中は PIN 画面に重なるので canShowNow で止める。
+          final content = NotifyPrimingGate(
+            reason: 'まいにち決まった時刻に、その日の分を1通だけお知らせします。',
+            canShowNow: () {
+              final lock = AppLockModule.instance?.controller;
+              return !(lock != null && lock.isLocked);
+            },
+            child: child ?? const SizedBox.shrink(),
+          );
           final controller = AppLockModule.instance?.controller;
           if (controller == null) return content;
           return AppLockGate(controller: controller, child: content);

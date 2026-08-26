@@ -32,6 +32,8 @@ dependencies:
     path: ../ookura_core/packages/ookura_wrapped
   ookura_meta:
     path: ../ookura_core/packages/ookura_meta
+  ookura_notify:
+    path: ../ookura_core/packages/ookura_notify
   # <<< ookura-core managed
 
   flutter:
