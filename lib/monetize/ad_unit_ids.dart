@@ -10,10 +10,12 @@ import 'package:flutter/foundation.dart';
 /// あわせて AndroidManifest / Info.plist の App ID も実 ID に置換すること。
 class AdUnitIds {
   // ── 本番 ID（要置換）─────────────────────────────
-  static const _bannerAndroid = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-  static const _bannerIos = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-  static const _interstitialAndroid = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
-  static const _interstitialIos = 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';
+  // Android は Play 未公開のため AdMob アプリ未作成。Play へ出すときに
+  // Android 用アプリと広告ユニットを発行してここを差し替える。
+  static const _bannerAndroid = 'ca-app-pub-3940256099942544/6300978111';
+  static const _bannerIos = 'ca-app-pub-9199154622597369/8308464886';
+  static const _interstitialAndroid = 'ca-app-pub-3940256099942544/1033173712';
+  static const _interstitialIos = 'ca-app-pub-9199154622597369/1705301585';
 
   // ── Google 公式テスト ID ─────────────────────────
   static const _testBanner = 'ca-app-pub-3940256099942544/6300978111';
@@ -22,7 +24,7 @@ class AdUnitIds {
   static const _testInterstitialIos = 'ca-app-pub-3940256099942544/4411468910';
 
   /// 本番 ID 未設定（テスト ID 使用中）かどうか。
-  static const bool isPlaceholder = true;
+  static const bool isPlaceholder = false;
 
   static String get banner {
     if (kDebugMode || isPlaceholder) {

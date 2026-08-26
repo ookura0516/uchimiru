@@ -36,7 +36,7 @@
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>GADApplicationIdentifier</key>
-		<string>ca-app-pub-3940256099942544~1458002511</string>
+		<string>ca-app-pub-9199154622597369~3029991546</string>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>ookura-tasbihcounter</string>
